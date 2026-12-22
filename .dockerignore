@@ -1,0 +1,5 @@
+data
+.claude
+*.html
+!app/index.html
+README.md

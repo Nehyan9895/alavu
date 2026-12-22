@@ -5,7 +5,7 @@
   "compatibility_date": "2026-06-01",
   "assets": { "directory": "./app", "binding": "ASSETS" },
   "d1_databases": [
-    { "binding": "DB", "database_name": "alavu", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "cloudflare/migrations" }
+    { "binding": "DB", "database_name": "alavu", "database_id": "4987bfb5-7de2-4222-a68b-f7498abd809f", "migrations_dir": "cloudflare/migrations" }
   ],
   "observability": { "enabled": true }
 }

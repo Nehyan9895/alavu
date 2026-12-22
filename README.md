@@ -46,7 +46,7 @@ Any host that runs a container with a permanent disk works. The folder is set up
 
 ```
 npx wrangler login
-npx wrangler d1 create alavu          # put the printed database_id into wrangler.jsonc
+npx wrangler d1 create alavu          # only for a new Cloudflare account: put the printed database_id into wrangler.jsonc
 npx wrangler d1 migrations apply alavu --remote
 npx wrangler deploy
 ```

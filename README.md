@@ -40,7 +40,26 @@ Any host that runs a container with a permanent disk works. The folder is set up
 3. Make sure the site is served over HTTPS. The sign-in cookie is marked secure when the host forwards HTTPS.
 4. Open the address the host gives you and create the first business account.
 
-### Free option: alwaysdata
+### Free option: Cloudflare (Workers + D1)
+
+`cloudflare/worker.js` is the same API written for Cloudflare, with the database in D1. Settings are in `wrangler.jsonc`.
+
+```
+npx wrangler login
+npx wrangler d1 create alavu          # put the printed database_id into wrangler.jsonc
+npx wrangler d1 migrations apply alavu --remote
+npx wrangler deploy
+```
+
+Differences from the Node server, all because of the free plan's limits:
+
+- Passwords are hashed with PBKDF2-SHA256 at 20,000 rounds (the plan allows about 10 ms of computing per request). Raise `PW_ITERATIONS` on a paid plan; existing passwords keep working.
+- The app checks for teammates' changes every 20 seconds instead of 6, to stay under 100,000 requests a day.
+- If a daily limit is reached, saving stops until midnight UTC.
+
+To try it locally: `npx wrangler d1 migrations apply alavu --local` then `npx wrangler dev`.
+
+### Free option: alwaysdata (asks to validate a card)
 
 alwaysdata's free plan (1 GB disk, 256 MB RAM, an `alwaysdata.net` address, personal use) runs Node.js and keeps files, so the app works there unchanged.
 

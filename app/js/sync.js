@@ -19,7 +19,7 @@ const Sync = {
   /* Is our server behind this page? */
   async detect() {
     if (!/^https?:$/.test(location.protocol) || inFrame) return false;
-    try { const r = await this.api('GET', '/api/me'); this.on = true; this.user = r.user; } catch (e) { this.on = false; }
+    try { const r = await this.api('GET', '/api/me'); this.on = true; this.user = r.user; this.pollMs = (r.poll || 6) * 1000; } catch (e) { this.on = false; }
     return this.on;
   },
 
@@ -45,7 +45,7 @@ const Sync = {
       Photos.get = async id => (await get(id)) || this.api('GET', '/api/photo?id=' + encodeURIComponent(id)).then(r => { Photos.cache.set(id, r.data); return r.data; }).catch(() => null);
       ACT.users = accountSheet;
       ACT.switchUser = () => {};
-      setInterval(() => { if (!document.hidden) this.flush(); }, 6000);
+      setInterval(() => { if (!document.hidden) this.flush(); }, this.pollMs || 6000);   // the server says how often to check
       document.addEventListener('visibilitychange', () => { if (!document.hidden) this.flush(); });
     }
     this.loadLogins();
@@ -66,9 +66,10 @@ const Sync = {
       const cur = this.snapshot(), out = [];
       for (const [k, v] of cur) if (this.shadow.get(k) !== v) out.push({ ...this.split(k), data: JSON.parse(v), text: v });
       for (const k of this.shadow.keys()) if (!cur.has(k)) out.push({ ...this.split(k), deleted: true });
-      if (out.length) {
-        await this.api('POST', '/api/push', { records: out.map(({ text, ...r }) => r) });
-        for (const r of out) r.deleted ? this.shadow.delete(r.kind + '/' + r.id) : this.shadow.set(r.kind + '/' + r.id, r.text);
+      for (let i = 0; i < out.length; i += 300) {           // large saves go up in parts
+        const part = out.slice(i, i + 300);
+        await this.api('POST', '/api/push', { records: part.map(({ text, ...r }) => r) });
+        for (const r of part) r.deleted ? this.shadow.delete(r.kind + '/' + r.id) : this.shadow.set(r.kind + '/' + r.id, r.text);
       }
       await this.pull(false);
       this.setOffline(false);

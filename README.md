@@ -40,6 +40,16 @@ Any host that runs a container with a permanent disk works. The folder is set up
 3. Make sure the site is served over HTTPS. The sign-in cookie is marked secure when the host forwards HTTPS.
 4. Open the address the host gives you and create the first business account.
 
+### Free option: alwaysdata
+
+alwaysdata's free plan (1 GB disk, 256 MB RAM, an `alwaysdata.net` address, personal use) runs Node.js and keeps files, so the app works there unchanged.
+
+1. In the admin, set **Environment > Node.js** to version 24.
+2. Upload this folder to `~/alavu` over SSH or SFTP (`app/` and `server/` are enough).
+3. **Web > Sites > Add a site**, type **Node.js**, command:
+   `TRUST_PROXY=1 DATA_DIR=$HOME/alavu-data node $HOME/alavu/server/server.js`
+4. The server reads the `IP` and `PORT` that alwaysdata provides.
+
 ## How team sign-in works
 
 - The owner creates the business account (mobile number + password).

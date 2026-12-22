@@ -1,7 +1,9 @@
 'use strict';
 /* Alavu server: serves the web app and keeps each company's data in one SQLite file.
    No packages to install. Needs Node 22.13 or newer (built-in node:sqlite).
-   Run:  node server/server.js      Settings: PORT (default 8080), DATA_DIR (default ./data) */
+   Run:  node server/server.js
+   Settings: PORT (default 8080), IP (address to listen on, default all), DATA_DIR (default ./data),
+             TRUST_PROXY=1 when a host's proxy sits in front. */
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -279,5 +281,5 @@ const server = http.createServer(async (req, res) => {
     if (!res.headersSent) send(res, e.status || 500, { ok: false, error: e instanceof Fail ? e.message : 'Something went wrong on the server.' });
   }
 });
-server.listen(PORT, () => console.log(`Alavu is running on http://localhost:${PORT}  (data in ${DATA_DIR})`));
+server.listen(PORT, process.env.IP || undefined, () => console.log(`Alavu is running on http://localhost:${PORT}  (data in ${DATA_DIR})`));
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => server.close(() => { db.close(); process.exit(0); }));
